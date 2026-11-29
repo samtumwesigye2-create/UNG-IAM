@@ -3,3 +3,4 @@ uvicorn[standard]
 pydantic
 psycopg[binary]
 httpx2
+cryptography>=43.0.0
