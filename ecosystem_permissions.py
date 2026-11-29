@@ -9,7 +9,9 @@ PERMISSIONS = {
     'ung.core.audit.write': 'Write audit events to UNG-CORE',
     'ung.core.ml.predict': 'Run UNG-CORE machine-learning prediction endpoints',
     'ung.core.ml.train': 'Run UNG-CORE machine-learning training endpoints',
+    'atlas.registry.read': 'Read service metadata and capabilities from UNG-ATLAS',
     'atlas.registry.write': 'Register/update services in the UNG-ATLAS registry',
+    'atlas.control.read': 'Read UNG-ATLAS control-plane records and operational status',
     'atlas.control.write': 'Write UNG-ATLAS control-plane records (evidence, policies, certifications, backups, credentials)',
     'nexus.endpoints.read': 'Read NEXUS endpoint registry',
     'nexus.endpoints.write': 'Manage NEXUS endpoint registry',
@@ -97,6 +99,7 @@ def seed_ecosystem_permissions():
         admin = c.execute("SELECT id FROM roles WHERE name='platform-admin'").fetchone()
         if admin:
             for name in PERMISSIONS: c.execute('INSERT OR IGNORE INTO role_permissions(role_id,permission_name) VALUES(?,?)', (admin['id'], name))
+        _ensure_service_identity(c, role_name='atlas-service', role_id='role-atlas-service', identity_id='svc-ung-atlas', display_name='UNG-ATLAS', permissions=('platform:service','atlas.registry.read','atlas.registry.write','atlas.control.read','atlas.control.write','edge.nodes.read'), token=os.environ.get('UNG_ATLAS_SERVICE_TOKEN','').strip(), label='UNG-ATLAS control-plane service')
         _ensure_service_identity(c, role_name='nexus-service', role_id='role-nexus-service', identity_id='svc-ung-nexus', display_name='UNG-NEXUS', permissions=('platform:service','nexus.endpoints.read','nexus.endpoints.write','nexus.messages.read','nexus.messages.write'), token=NEXUS_SERVICE_TOKEN, label='UNG-NEXUS production integration')
         _ensure_service_identity(c, role_name='procure-service', role_id='role-procure-service', identity_id='svc-ung-procure', display_name='UNG-PROCURE', permissions=('nexus.messages.write','procure.requests.read','procure.orders.read'), token=PROCURE_SERVICE_TOKEN, label='UNG-PROCURE production integration')
         _ensure_service_identity(c, role_name='ugaship-vector-service', role_id='role-ugaship-vector-service', identity_id='svc-ugaship-vector', display_name='UGASHIP VECTOR Bridge', permissions=('platform:service','vector.locations.read','vector.inventory.read','vector.movements.read','vector.movements.write'), token=UGASHIP_VECTOR_SERVICE_TOKEN, label='UGASHIP to UNG-VECTOR production handoff')
