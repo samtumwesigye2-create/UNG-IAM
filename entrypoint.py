@@ -8,6 +8,7 @@ from starlette.middleware.base import BaseHTTPMiddleware
 from main import app as console_app
 from sso_router import router as sso_router
 from janus_router import router as janus_router
+from ung_lagrange_adapter import create_lagrange_router
 from ecosystem_permissions import seed_ecosystem_permissions
 from scripts.provision_remote_sensor_hub import main as provision_remote_sensor_hub
 from scripts.backbone_acceptance_once import main as run_backbone_acceptance_once
@@ -75,4 +76,7 @@ app.add_middleware(BrowserSessionCookieMiddleware)
 app.add_middleware(RecoverySecretMiddleware)
 app.include_router(sso_router)
 app.include_router(janus_router)
+# Register API routes before the root console mount; Starlette mounts are
+# catch-all routes and would otherwise shadow the LAGRANGE endpoints.
+app.include_router(create_lagrange_router("UNG-IAM", ["identity"]))
 app.mount("/", console_app)
