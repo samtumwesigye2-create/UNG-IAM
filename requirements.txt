@@ -2,5 +2,5 @@ fastapi
 uvicorn[standard]
 pydantic
 psycopg[binary]
-httpx2
+httpx
 cryptography>=43.0.0
